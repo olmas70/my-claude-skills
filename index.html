@@ -377,7 +377,15 @@
       ...menuGroups().map(([g, cats]) => el('div', { className: 'grp' },
         el('h3', { textContent: g }), ...cats.map((c) => navBtn(c, `${meta[c].icon} ${c}`, count(c))))));
     $('#kinds').replaceChildren(...KINDS.map(([k, label]) => {
-      const b = el('button', { textContent: label, onclick: () => { kind = k; renderMenu(); render(); } });
+      // 지금 보던 메뉴에 해당 용도 항목이 없으면 그 용도 전체 목록으로 이동 (빈 화면 방지)
+      const b = el('button', { textContent: label, onclick: () => {
+        kind = k;
+        if ((meta[view] && !count(view)) || (view === '★ 즐겨찾기' && !skills.some((s) => favs.has(s.id) && kindOk(s)))) {
+          view = '전체';
+          history.pushState(null, '', '#' + encodeURIComponent(view));
+        }
+        renderMenu(); render(); window.scrollTo({ top: 0 });
+      } });
       b.setAttribute('aria-pressed', k === kind);
       return b;
     }));
