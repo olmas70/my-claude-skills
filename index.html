@@ -67,7 +67,8 @@
   .sec-h { display:flex; align-items:baseline; gap:10px; margin:0 0 10px; }
   .sec-h h2 { margin:0; font-size:17px; }
   .sec-h p { margin:0; color:var(--muted); font-size:13px; }
-  .sec-h .more { margin-left:auto; font-size:13px; color:var(--accent); background:none; border:0; cursor:pointer; padding:0; }
+  .more { font-size:13px; color:var(--accent); background:none; border:0; cursor:pointer; padding:0; text-decoration:underline; }
+  .sec-h .more { margin-left:auto; text-decoration:none; }
 
   /* 카드 */
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; }
@@ -339,7 +340,8 @@
     } else if (meta[view]) {
       const items = skills.filter((s) => s.category === view && kindOk(s)).sort(byFav);
       parts = [secHead(`${meta[view].icon} ${view}`, `${meta[view].desc} · ${items.length}개`),
-        items.length ? grid(items) : el('p', { className: 'empty', textContent: '이 용도에 해당하는 항목이 없습니다. 위의 용도 필터를 "전체"로 바꿔 보세요.' })];
+        items.length ? grid(items) : el('p', { className: 'empty' }, `이 메뉴에는 "${KINDS.find((k) => k[0] === kind)[1]}" 항목이 없습니다. `,
+          el('button', { className: 'more', textContent: '필터 해제하고 모두 보기', onclick: () => { kind = 'all'; renderMenu(); render(); } }))];
     } else if (view === '전체' || kind !== 'all') {
       const items = skills.filter(kindOk);
       parts = [secHead(kind === 'all' ? '📚 전체 보기' : `${KINDS.find((k) => k[0] === kind)[1]} 항목만`, `${items.length}개`), ...grouped(items)];
@@ -350,7 +352,8 @@
     $('#count').textContent = `${skills.length}개 항목`;
   }
 
-  const count = (c) => skills.filter((s) => s.category === c).length;
+  // 용도 필터가 켜져 있으면 그 용도에 맞는 항목만 센다 → 0개인 메뉴는 숨김
+  const count = (c) => skills.filter((s) => s.category === c && kindOk(s)).length;
   function menuGroups() {
     const known = new Set(GROUPS.flatMap(([, cats]) => cats.map(([c]) => c)));
     const extra = [...new Set(skills.map((s) => s.category))].filter((c) => !known.has(c));
@@ -368,7 +371,9 @@
   function renderMenu() {
     $('#menu').replaceChildren(
       el('div', { className: 'grp' },
-        navBtn('', '🏠 홈'), navBtn('★ 즐겨찾기', '★ 즐겨찾기', favs.size), navBtn('전체', '📚 전체 보기', skills.length)),
+        navBtn('', '🏠 홈'),
+        navBtn('★ 즐겨찾기', '★ 즐겨찾기', skills.filter((s) => favs.has(s.id) && kindOk(s)).length),
+        navBtn('전체', '📚 전체 보기', skills.filter(kindOk).length)),
       ...menuGroups().map(([g, cats]) => el('div', { className: 'grp' },
         el('h3', { textContent: g }), ...cats.map((c) => navBtn(c, `${meta[c].icon} ${c}`, count(c))))));
     $('#kinds').replaceChildren(...KINDS.map(([k, label]) => {
