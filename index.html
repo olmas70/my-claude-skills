@@ -87,6 +87,7 @@
   code { display:block; background:var(--code-bg); padding:8px 10px; border-radius:6px; font-size:13px; white-space:pre-wrap; word-break:break-all; line-height:1.5; cursor:copy; border:1px solid transparent; }
   code:hover { border-color:var(--line); }
   code.prompt { font-family:inherit; font-size:14px; border-left:3px solid var(--accent); word-break:keep-all; }
+  .card:has(.guide) { grid-column:1/-1; }
   .actions { display:flex; gap:6px; margin-top:auto; }
   .actions button, .actions a { font-size:13px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--btn); cursor:pointer; color:var(--ink); text-decoration:none; }
   .actions button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -150,6 +151,7 @@
       ['문서·오피스', '📄', 'Word·PDF·엑셀·한글 파일'],
       ['보고서 작성', '📝', '기획보고서·공문서·교정'],
       ['PPT·발표', '📊', '발표자료 만들기·고치기'],
+      ['대시보드 만들기', '🖥️', '엑셀 원본을 한 장 현황판으로 만드는 방법'],
       ['도식화', '🧭', '흐름도·구성도·마인드맵'],
       ['디자인', '🎨', '웹·포스터·로고·영상'],
       ['지식·요약', '📚', '요약·리서치·노트 정리'],
@@ -204,7 +206,7 @@
 
   // 용도 구분: 설치가 필요한 명령인지, 참고 링크·설정 파일인지, 바로 붙여 쓰는 것인지
   function kindOf(s) {
-    if (s.source === '템플릿' || s.source === 'GitHub') return 'ref';
+    if (s.source === '템플릿' || s.source === 'GitHub' || s.source === '안내') return 'ref';
     if (/^(\/plugin |npx |npm |claude mcp |uv |git clone)/m.test(s.invoke) || /설치(해줘|하고)/.test(s.invoke)) return 'inst';
     return 'ready';
   }
@@ -259,7 +261,7 @@
     b1.onclick = () => copy(s, b1);
     // 링크만 있는 항목은 코드 칸을 생략 (주소가 두 번 보이지 않게)
     const code = s.invoke && s.invoke !== s.url
-      ? el('code', { className: s.source === '프롬프트' ? 'prompt' : '', textContent: s.invoke, title: '클릭하면 복사' })
+      ? el('code', { className: { 프롬프트: 'prompt', 안내: 'prompt guide' }[s.source] || '', textContent: s.invoke, title: '클릭하면 복사' })
       : '';
     if (code) code.onclick = () => copy(s, b1);
     return el('article', { className: 'card' },
